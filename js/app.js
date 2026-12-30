@@ -75,28 +75,42 @@
   }
 
   // ---------- View Navigation ----------
-  function switchView(viewName) {
+  const ZYZX_VIEWS = new Set(['practice', 'zyzx-banks', 'explorer', 'mistakes', 'print']);
+
+  function switchView(viewName, opts) {
     currentView = viewName;
+    const isZyzx = ZYZX_VIEWS.has(viewName);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      const active = b.dataset.navGroup === 'zyzx' ? isZyzx : (b.dataset.view === viewName);
+      b.classList.toggle('active', active);
+    });
+    const subNav = $('zyzxSubNav');
+    if (subNav) {
+      subNav.classList.toggle('hidden', !isZyzx);
+      subNav.querySelectorAll('.subnav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+    }
     window.scrollTo(0, 0);
 
     if (viewName === 'home') renderHome();
+    if (viewName === 'zyzx-banks') renderZyzxBanks();
     if (viewName === 'practice' && !S) updateSetupPoolInfo();
     if (viewName === 'explorer') renderExplorer();
     if (viewName === 'mistakes') renderMistakesView();
     if (viewName === 'print' && !lastPrintData) generatePrintSheet(false);
     if (viewName === 'dict') renderDictResults();
     if ((viewName === 'reading' || viewName === 'speech') && window.ReadingSpeech) {
-      window.ReadingSpeech.onShow(viewName);
+      window.ReadingSpeech.onShow(viewName, opts);
     }
   }
 
   function updateMistakeBadge() {
     const count = Object.keys(TaigiStore.getMistakes()).length;
-    const badge = $('navMistakeBadge');
-    badge.textContent = count;
-    badge.classList.toggle('hidden', count === 0);
+    [$('navMistakeBadge'), $('navZyzxBadge')].forEach(badge => {
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    });
   }
 
   // ---------- Populate Bank Dropdowns ----------
@@ -158,34 +172,49 @@
       (meta.advanced_words || 0) * 2 +
       customCnt * 2;
 
-    const readingCnt = (window.TAIGI_DATA?.reading || []).length;
+    const readingList = window.TAIGI_DATA?.reading || [];
+    const readingCnt = readingList.length;
+    const readingAudioCnt = readingList.filter(a => (a.audioSources && a.audioSources.length) || a.youtubeId).length;
     const speechCnt = (window.TAIGI_DATA?.speechBank || []).length;
 
     $('homeStatsGrid').innerHTML = `
       <div class="stat-card">
-        <div class="stat-label">字音字形可練習考點</div>
+        <div class="stat-label">✍️ 字音字形可練習考點</div>
         <div class="stat-val accent">${totalWords.toLocaleString()}+</div>
-        <div class="stat-sub">含全國賽正式試題 ${meta.national_exam_questions || 800} 題</div>
+        <div class="stat-sub">9 大題庫（含全國賽 ${meta.national_exam_questions || 800} 題・錯題 ${mistakesCnt}）</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">台語朗讀歷屆題庫</div>
+        <div class="stat-label">🎙️ 台語朗讀歷屆題庫</div>
         <div class="stat-val teal">${readingCnt} 篇</div>
-        <div class="stat-sub">自動臺羅／教羅＋音檔 A-B 循環</div>
+        <div class="stat-sub">含 ${readingAudioCnt} 篇直連 MP3／影片・自動臺羅／教羅</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">新版情境式演說</div>
+        <div class="stat-label">🎤 新版情境式演說</div>
         <div class="stat-val teal">${speechCnt}+ 題</div>
-        <div class="stat-sub">支援自動生題・架構・模擬演說稿</div>
+        <div class="stat-sub">114–115 文字題・自動生題・段落架構・模擬稿</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">內建離線教育部辭典</div>
+        <div class="stat-label">📖 離線教育部辭典</div>
         <div class="stat-val">${(meta.dict_entries || 24565).toLocaleString()}</div>
         <div class="stat-sub">累積練習 ${totalPracticed.toLocaleString()} 題（正確率 ${avgRate}）</div>
       </div>
     `;
 
-    // Sync pills
-    document.querySelectorAll('#homeGroupPills .pill').forEach(p => {
+    // Sync group pills across Home & ZYZX Banks
+    document.querySelectorAll('#homeGroupPills .pill, #zyzxBankGroupPills .pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.group === selectedGroup);
+    });
+    const tipEl = $('homeGroupTip');
+    if (tipEl) {
+      tipEl.textContent = selectedGroup === 'all'
+        ? '目前顯示全部組別；點選上方組別即可讓三大項目自動對準您的參賽組別'
+        : `已鎖定「${selectedGroup}」：點選下方任一競賽入口將自動篩選對應組別題庫`;
+    }
+    renderZyzxBanks();
+  }
+
+  function renderZyzxBanks() {
+    document.querySelectorAll('#homeGroupPills .pill, #zyzxBankGroupPills .pill').forEach(p => {
       p.classList.toggle('active', p.dataset.group === selectedGroup);
     });
 
@@ -194,8 +223,8 @@
     );
 
     $('homeBankHeading').textContent = selectedGroup === 'all'
-      ? `已彙整之公開官方題庫與核心語料（共 ${filteredBanks.length} 大題庫）`
-      : `「${selectedGroup}」推薦必練題庫（共 ${filteredBanks.length} 大題庫）`;
+      ? `字音字形公開官方題庫與核心語料（共 ${filteredBanks.length} 大題庫）`
+      : `「${selectedGroup}」字音字形推薦必練題庫（共 ${filteredBanks.length} 大題庫）`;
 
     $('homeBanksGrid').innerHTML = filteredBanks.map(b => {
       const cnt = TaigiStore.getBankCount(b.id);
@@ -1086,12 +1115,52 @@
       });
     });
 
+    // Subnav inside 字音字形
+    $('zyzxSubNav').addEventListener('click', e => {
+      const btn = e.target.closest('.subnav-btn');
+      if (!btn) return;
+      switchView(btn.dataset.view);
+    });
+
+    // ZYZX Banks Group Pills
+    $('zyzxBankGroupPills').addEventListener('click', e => {
+      const pill = e.target.closest('.pill');
+      if (!pill) return;
+      selectedGroup = pill.dataset.group;
+      TaigiStore.savePrefs({ group: selectedGroup });
+      renderZyzxBanks();
+    });
+
+    $('heroZyzxBanks').addEventListener('click', () => {
+      switchView('zyzx-banks');
+    });
+
     $('heroGoReading').addEventListener('click', () => {
-      switchView('reading');
+      switchView('reading', { group: selectedGroup });
+    });
+
+    $('heroGoReadingAudio').addEventListener('click', () => {
+      switchView('reading', { group: selectedGroup, onlyAudio: true });
+    });
+
+    $('heroGoReadingCustom').addEventListener('click', () => {
+      switchView('reading', { subMode: 'custom' });
     });
 
     $('heroGoSpeech').addEventListener('click', () => {
-      switchView('speech');
+      switchView('speech', { group: selectedGroup });
+    });
+
+    $('heroGoSpeechGen').addEventListener('click', () => {
+      switchView('speech', { group: selectedGroup, autoGen: true });
+    });
+
+    $('heroGoSpeechCustom').addEventListener('click', () => {
+      switchView('speech', { group: selectedGroup, openCustom: true });
+    });
+
+    $('heroGoDict').addEventListener('click', () => {
+      switchView('dict');
     });
 
     $('heroPrintSheet').addEventListener('click', () => {

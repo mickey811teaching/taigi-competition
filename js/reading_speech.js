@@ -252,6 +252,8 @@
     overrides: {},
     savedAudioIds: new Set(),
     activeObjectUrl: null,
+    activeOfficialIdx: 0,
+    ytExpanded: false,
     loopA: null,
     loopB: null,
     // 4-min competition stopwatch
@@ -283,7 +285,9 @@
     const list = getReadingList();
     const grp = $('rdGroupFilter').value;
     const yr = $('rdYearFilter').value;
+    const onlyAudio = $('chkRdOnlyAudio').checked;
     const q = ($('rdSearch').value || '').trim().toLowerCase();
+    const urls = getSavedAudioUrls();
 
     rdState.filtered = list.filter(a => {
       if (grp !== 'all') {
@@ -294,6 +298,11 @@
         }
       }
       if (yr !== 'all' && String(a.year) !== yr) return false;
+      if (onlyAudio) {
+        const hasBuiltin = (a.audioSources && a.audioSources.length > 0) || Boolean(a.youtubeId);
+        const hasUser = rdState.savedAudioIds.has(a.id) || Boolean(urls[a.id]);
+        if (!hasBuiltin && !hasUser) return false;
+      }
       if (q) {
         const hay = `${a.title} ${a.author || ''} ${a.group} ${a.year} ${a.paragraphs.join('')}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -320,13 +329,16 @@
     }
     wrap.innerHTML = rdState.filtered.map(a => {
       const active = a.id === rdState.activeId ? ' active' : '';
-      const hasAudio = rdState.savedAudioIds.has(a.id) || Boolean(urls[a.id]);
+      const hasBuiltinMp3 = a.audioSources && a.audioSources.length > 0;
+      const hasUser = rdState.savedAudioIds.has(a.id) || Boolean(urls[a.id]);
+      const hasYt = Boolean(a.youtubeId);
+      const audioIcon = (hasBuiltinMp3 || hasUser) ? ' 🎧' : (hasYt ? ' 📺' : '');
       const grpCls = a.group === '國中學生組' ? 'tag-teal' : 'tag-gold';
       return `
         <button type="button" class="rd-item${active}" data-rd-id="${esc(a.id)}">
           <div class="rd-item-top">
             <span class="tag ${grpCls}">${a.year}年・${esc(a.group)}</span>
-            <span class="muted" style="font-size:12px;">第 ${esc(a.no)} 篇${hasAudio ? ' 🔊' : ''}</span>
+            <span class="muted" style="font-size:12px;">第 ${esc(a.no)} 篇${audioIcon}</span>
           </div>
           <div class="rd-item-title han-text">${esc(a.title)}</div>
           ${a.author ? `<div class="rd-item-author">作者：${esc(a.author)}</div>` : ''}
@@ -341,6 +353,8 @@
 
   async function selectReadingArticle(id) {
     rdState.activeId = id;
+    rdState.activeOfficialIdx = 0;
+    rdState.ytExpanded = false;
     renderReadingArticleList();
     renderActiveReadingArticle();
     await loadAudioForArticle(id);
@@ -373,11 +387,33 @@
       notesEl.classList.add('hidden');
     }
 
-    // External audio search links
-    const ytQuery = `${a.year}年 全國語文競賽 台語朗讀 ${a.title}`;
-    $('rdLinkYouTube').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery)}`;
+    // External audio & video links (direct per-article / per-year URLs!)
+    const ytLink = $('rdLinkYouTube');
+    if (a.youtubeId) {
+      ytLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(a.youtubeId)}`;
+      ytLink.textContent = '▶️ 開啟此篇 YouTube 影片';
+      $('btnRdToggleYt').classList.remove('hidden');
+      $('btnRdToggleYt').textContent = rdState.ytExpanded ? '📺 收合示範影片' : '📺 站內展開示範影片';
+    } else {
+      const ytQuery = `${a.year}年 全國語文競賽 台語朗讀 ${a.title}`;
+      ytLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery)}`;
+      ytLink.textContent = '▶️ 搜 YouTube 朗讀';
+      $('btnRdToggleYt').classList.add('hidden');
+    }
+    const ytWrap = $('rdYtEmbedWrap');
+    if (a.youtubeId && rdState.ytExpanded) {
+      ytWrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.youtubeId)}" title="${esc(a.title)} 示範朗讀" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      ytWrap.classList.remove('hidden');
+    } else {
+      ytWrap.innerHTML = '';
+      ytWrap.classList.add('hidden');
+    }
+
+    $('rdLinkJenpin').href = a.jenpinUrl || 'https://jen-pin.com.tw/news.php';
+    $('rdLinkJenpin').textContent = `🎧 真平 ${a.year} 年音檔頁`;
+    $('rdLinkKnsh').href = a.knshUrl || 'https://han-tsi5.knsh.com.tw/competition.html';
     $('rdLinkSource').href = a.sourceUrl || 'https://language115.eduweb.tw/';
-    $('rdAudioHintText').textContent = a.audioHint || '可點右側搜尋 YouTube 朗讀示範，或拖曳匯入本機 MP3 音檔搭配練習。';
+    $('rdAudioHintText').textContent = a.audioHint || '可點右側搜尋 YouTube 示範，或拖曳匯入本機 MP3 音檔搭配練習。';
 
     // Render paragraphs
     const body = $('rdArticleBody');
@@ -409,6 +445,7 @@
   }
 
   async function loadAudioForArticle(articleId) {
+    const a = getReadingList().find(x => x.id === articleId);
     const player = $('rdAudioPlayer');
     clearLoopAB();
     if (rdState.activeObjectUrl) {
@@ -419,24 +456,57 @@
     const localRec = await getLocalAudio(articleId);
     const urls = getSavedAudioUrls();
     const savedUrl = urls[articleId] || '';
+    const officialSources = (a && a.audioSources) || [];
+    const srcWrap = $('rdOfficialSources');
+    const dlBtn = $('rdDirectDownload');
 
     $('rdAudioUrlInput').value = savedUrl;
+
+    // Render official source pills if available
+    if (officialSources.length > 0 && !localRec && !savedUrl) {
+      const idx = Math.min(rdState.activeOfficialIdx, officialSources.length - 1);
+      const activeSrc = officialSources[idx];
+      srcWrap.innerHTML = `<span class="muted" style="font-size:13px;">內建直連音檔來源：</span>` +
+        officialSources.map((s, i) =>
+          `<button type="button" class="pill${i === idx ? ' active' : ''}" data-official-src="${i}" style="padding:3px 11px; font-size:12.5px;">🎧 ${esc(s.label)}</button>`
+        ).join('');
+      srcWrap.classList.remove('hidden');
+
+      player.src = activeSrc.url;
+      dlBtn.href = activeSrc.url;
+      dlBtn.classList.remove('hidden');
+      $('rdAudioStatus').innerHTML = `🎧 已自動載入 <strong>${esc(activeSrc.label)}</strong> 直連 MP3，直接按下播放即可跟讀與設定 A-B 循環！`;
+      $('rdAudioControlsWrap').classList.remove('hidden');
+      $('btnRdRemoveAudio').classList.add('hidden');
+      return;
+    }
+
+    srcWrap.classList.add('hidden');
+    srcWrap.innerHTML = '';
 
     if (localRec && localRec.blob) {
       rdState.activeObjectUrl = URL.createObjectURL(localRec.blob);
       player.src = rdState.activeObjectUrl;
+      dlBtn.classList.add('hidden');
       $('rdAudioStatus').innerHTML = `✅ 已載入本機保存音檔：<strong>${esc(localRec.name)}</strong>（重新整理網頁仍會保留）`;
       $('rdAudioControlsWrap').classList.remove('hidden');
       $('btnRdRemoveAudio').classList.remove('hidden');
     } else if (savedUrl) {
       player.src = savedUrl;
-      $('rdAudioStatus').innerHTML = `🌐 已載入線上音檔連結（若外部網站阻擋跨域播放，建議下載 MP3 後直接拖曳匯入）`;
+      dlBtn.href = savedUrl;
+      dlBtn.classList.remove('hidden');
+      $('rdAudioStatus').innerHTML = `🌐 已載入自訂線上音檔連結`;
       $('rdAudioControlsWrap').classList.remove('hidden');
       $('btnRdRemoveAudio').classList.remove('hidden');
     } else {
       player.removeAttribute('src');
       player.load();
-      $('rdAudioStatus').textContent = '尚未綁定此篇音檔：可點上方「匯入本機 MP3/M4A」或貼上線上音檔直連網址。';
+      dlBtn.classList.add('hidden');
+      if (a && a.youtubeId) {
+        $('rdAudioStatus').innerHTML = '📺 本篇已內建 YouTube 示範朗讀影片！請點上方「<strong>📺 站內展開示範影片</strong>」直接聆聽，或於下方匯入本機 MP3。';
+      } else {
+        $('rdAudioStatus').textContent = '此篇暫無公開直連 MP3，可點上方「▶️ 搜 YouTube 朗讀」或展開下方匯入本機 MP3/M4A 音檔。';
+      }
       $('rdAudioControlsWrap').classList.add('hidden');
       $('btnRdRemoveAudio').classList.add('hidden');
     }
@@ -520,6 +590,19 @@
     // Filters
     $('rdGroupFilter').addEventListener('change', filterReadingList);
     $('rdYearFilter').addEventListener('change', filterReadingList);
+    $('chkRdOnlyAudio').addEventListener('change', filterReadingList);
+
+    // Official audio source switcher & inline YouTube toggle
+    $('rdOfficialSources').addEventListener('click', e => {
+      const btn = e.target.closest('[data-official-src]');
+      if (!btn || !rdState.activeId) return;
+      rdState.activeOfficialIdx = parseInt(btn.dataset.officialSrc, 10) || 0;
+      loadAudioForArticle(rdState.activeId);
+    });
+    $('btnRdToggleYt').addEventListener('click', () => {
+      rdState.ytExpanded = !rdState.ytExpanded;
+      renderActiveReadingArticle();
+    });
     let searchT = null;
     $('rdSearch').addEventListener('input', () => {
       clearTimeout(searchT);
@@ -1048,9 +1131,34 @@
 
   // ---------- Public Entry Point ----------
   global.ReadingSpeech = {
-    onShow(viewName) {
-      if (viewName === 'reading') initReadingView();
-      if (viewName === 'speech') initSpeechView();
+    onShow(viewName, opts) {
+      if (viewName === 'reading') {
+        initReadingView().then(() => {
+          if (!opts) return;
+          if (opts.subMode === 'custom') {
+            $('rdSubTabs').querySelector('[data-rd-sub="custom"]')?.click();
+            return;
+          }
+          $('rdSubTabs').querySelector('[data-rd-sub="bank"]')?.click();
+          if (opts.group === '國中學生組') $('rdGroupFilter').value = '國中學生組';
+          else if (opts.group === '教師組' || opts.group === '社會組') $('rdGroupFilter').value = '教師社會';
+          if (typeof opts.onlyAudio === 'boolean') $('chkRdOnlyAudio').checked = opts.onlyAudio;
+          filterReadingList();
+        });
+      }
+      if (viewName === 'speech') {
+        initSpeechView();
+        if (!opts) return;
+        if (opts.group === '國中學生組') $('spGroupFilter').value = '國中學生組';
+        else if (opts.group === '教師組' || opts.group === '社會組') $('spGroupFilter').value = '教師／社會組';
+        refreshSpeechPromptSelect();
+        if (opts.autoGen) {
+          $('btnSpGenerate').click();
+        } else if (opts.openCustom) {
+          $('spCustomBox').classList.remove('hidden');
+          $('spCustomTitle').focus();
+        }
+      }
     },
   };
 })(window);
