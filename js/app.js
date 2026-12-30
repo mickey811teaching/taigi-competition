@@ -87,6 +87,9 @@
     if (viewName === 'mistakes') renderMistakesView();
     if (viewName === 'print' && !lastPrintData) generatePrintSheet(false);
     if (viewName === 'dict') renderDictResults();
+    if ((viewName === 'reading' || viewName === 'speech') && window.ReadingSpeech) {
+      window.ReadingSpeech.onShow(viewName);
+    }
   }
 
   function updateMistakeBadge() {
@@ -155,26 +158,29 @@
       (meta.advanced_words || 0) * 2 +
       customCnt * 2;
 
+    const readingCnt = (window.TAIGI_DATA?.reading || []).length;
+    const speechCnt = (window.TAIGI_DATA?.speechBank || []).length;
+
     $('homeStatsGrid').innerHTML = `
       <div class="stat-card">
-        <div class="stat-label">彙整可練習考點總數</div>
+        <div class="stat-label">字音字形可練習考點</div>
         <div class="stat-val accent">${totalWords.toLocaleString()}+</div>
         <div class="stat-sub">含全國賽正式試題 ${meta.national_exam_questions || 800} 題</div>
       </div>
       <div class="stat-card">
+        <div class="stat-label">台語朗讀歷屆題庫</div>
+        <div class="stat-val teal">${readingCnt} 篇</div>
+        <div class="stat-sub">自動臺羅／教羅＋音檔 A-B 循環</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">新版情境式演說</div>
+        <div class="stat-val teal">${speechCnt}+ 題</div>
+        <div class="stat-sub">支援自動生題・架構・模擬演說稿</div>
+      </div>
+      <div class="stat-card">
         <div class="stat-label">內建離線教育部辭典</div>
-        <div class="stat-val teal">${(meta.dict_entries || 24565).toLocaleString()}</div>
-        <div class="stat-sub">詞條含臺羅・又音・華語釋義</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">個人累積練習題數</div>
-        <div class="stat-val">${totalPracticed.toLocaleString()}</div>
-        <div class="stat-sub">歷史平均正確率 ${avgRate}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">錯題本待複習</div>
-        <div class="stat-val ${mistakesCnt > 0 ? 'accent' : ''}">${mistakesCnt}</div>
-        <div class="stat-sub">${mistakesCnt > 0 ? '建議優先重練弱點題' : '目前無待複習錯題'}</div>
+        <div class="stat-val">${(meta.dict_entries || 24565).toLocaleString()}</div>
+        <div class="stat-sub">累積練習 ${totalPracticed.toLocaleString()} 題（正確率 ${avgRate}）</div>
       </div>
     `;
 
@@ -1078,6 +1084,14 @@
         customQuestions: TaigiStore.shuffle(mistakes),
         customLabel: `📕 錯題本弱點強化（共 ${mistakes.length} 題）`,
       });
+    });
+
+    $('heroGoReading').addEventListener('click', () => {
+      switchView('reading');
+    });
+
+    $('heroGoSpeech').addEventListener('click', () => {
+      switchView('speech');
     });
 
     $('heroPrintSheet').addEventListener('click', () => {

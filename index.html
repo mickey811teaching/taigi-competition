@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>臺灣台語字音字形競賽・全題庫與練習工具（教師・社會・國中組）</title>
+  <title>臺灣台語語文競賽・全題庫與練習工具（字音字形・朗讀・情境式演說）</title>
   <link rel="preconnect" href="https://tauhu.tw">
   <link rel="stylesheet" href="https://tauhu.tw/tauhu-oo.css">
   <link rel="stylesheet" href="css/styles.css">
@@ -16,18 +16,20 @@
       <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="回首頁">
         <div class="brand-seal">台</div>
         <div class="brand-text">
-          <h1>臺灣台語字音字形競賽平臺</h1>
-          <small>教師組・社會組・國中學生組 全題庫彙整與特訓工具</small>
+          <h1>臺灣台語語文競賽備賽平臺</h1>
+          <small>字音字形・朗讀（自動臺羅/教羅＋音檔）・新版情境式演說</small>
         </div>
       </div>
 
       <nav class="main-nav" aria-label="主導覽">
-        <button class="nav-btn active" data-view="home">🏠 總覽首頁</button>
-        <button class="nav-btn" data-view="practice">✍️ 互動練習</button>
+        <button class="nav-btn active" data-view="home">🏠 首頁</button>
+        <button class="nav-btn" data-view="practice">✍️ 字音字形</button>
+        <button class="nav-btn" data-view="reading">🎙️ 台語朗讀</button>
+        <button class="nav-btn" data-view="speech">🎤 情境演說</button>
         <button class="nav-btn" data-view="explorer">📚 完整題庫</button>
-        <button class="nav-btn" data-view="mistakes">📕 錯題紀錄 <span class="nav-badge hidden" id="navMistakeBadge">0</span></button>
-        <button class="nav-btn" data-view="print">🖨️ 列印考卷</button>
-        <button class="nav-btn" data-view="dict">📖 辭典與規則</button>
+        <button class="nav-btn" data-view="mistakes">📕 錯題 <span class="nav-badge hidden" id="navMistakeBadge">0</span></button>
+        <button class="nav-btn" data-view="print">🖨️ 印考卷</button>
+        <button class="nav-btn" data-view="dict">📖 辭典</button>
       </nav>
     </div>
   </header>
@@ -39,9 +41,9 @@
       <div class="hero">
         <div class="hero-top">
           <div>
-            <h2 class="hero-title">臺灣台語字音字形競賽・全題庫備賽基地</h2>
+            <h2 class="hero-title">臺灣台語語文競賽・全項目題庫備賽基地</h2>
             <p class="hero-sub">
-              彙整 <strong>113–115 年全國語文競賽官方試題</strong>（含最新 115 年教師社會組申訴確認版）、<strong>115 年臺中市 1,000 詞參考題庫</strong>、<strong>新北市 900 例句工作坊</strong>、<strong>教育部推薦用字 700 字詞</strong>、<strong>辭典高階文白異讀特訓庫</strong>，並內建 <strong>24,565 筆離線教育部《臺灣台語常用詞辭典》</strong>。
+              涵蓋 <strong>字音字形</strong>（113–115 年全國賽、臺中千詞、新北 900 例句、教育部 700 字、高階異讀庫）、<strong>台語朗讀 124 篇歷屆全國賽題庫</strong>（自動生成<strong>臺羅／教羅</strong>拼音＋音檔 A-B 循環練習），以及 <strong>114–115 年新版情境式演說</strong>（官方文字題庫＋自動生題＋四段式段落架構＋完整模擬演說稿），內建 <strong>24,565 筆離線教育部辭典</strong>。
             </p>
           </div>
         </div>
@@ -54,10 +56,12 @@
         </div>
 
         <div class="hero-actions">
-          <button class="btn btn-primary btn-lg" id="heroOfficialSim">🏆 開始 15 分鐘・200 題全真模擬考</button>
-          <button class="btn btn-teal btn-lg" id="heroQuickDrill">⚡ 快速 20 題日常特訓</button>
-          <button class="btn btn-lg" id="heroMistakeDrill">📕 錯題本弱點強化</button>
-          <button class="btn btn-lg" id="heroPrintSheet">🖨️ 產生 A4 模擬考卷</button>
+          <button class="btn btn-primary btn-lg" id="heroOfficialSim">🏆 字音字形 200 題模擬考</button>
+          <button class="btn btn-teal btn-lg" id="heroGoReading">🎙️ 台語朗讀題庫（124 篇＋臺羅/教羅）</button>
+          <button class="btn btn-teal btn-lg" id="heroGoSpeech">🎤 新版情境式演說（自動生題＋演說稿）</button>
+          <button class="btn" id="heroQuickDrill">⚡ 快速 20 題字音字形</button>
+          <button class="btn" id="heroMistakeDrill">📕 錯題本弱點強化</button>
+          <button class="btn" id="heroPrintSheet">🖨️ 產生 A4 模擬考卷</button>
         </div>
       </div>
 
@@ -549,6 +553,362 @@
       <div id="printSheetContainer" class="sheet-preview"></div>
     </section>
 
+    <!-- ==================== VIEW 7: 台語朗讀題庫與自動標音 ==================== -->
+    <section id="view-reading" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>🎙️ 臺灣台語朗讀比賽題庫・自動標音（臺羅／教羅）＆ 音檔跟讀</h2>
+            <div class="muted">收錄 <strong>108–115 年全國語文競賽 124 篇官方朗讀原稿</strong>（國中學生組 48 篇＋教師／社會組 76 篇），由內建 24,565 筆教育部辭典自動斷詞標注<strong>臺羅 (TL)</strong> 或 <strong>教羅／白話字 (POJ)</strong>；點擊任一詞彙可查釋義並切換又音。</div>
+          </div>
+          <div class="group-pills" id="rdSubTabs" style="margin-bottom:0;">
+            <button class="pill active" data-rd-sub="bank">📚 官方競賽篇目（124 篇）</button>
+            <button class="pill" data-rd-sub="custom">✨ 自訂文章自動標音</button>
+          </div>
+        </div>
+
+        <!-- Subpanel 1: Official Reading Bank -->
+        <div id="rdBankPanel">
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field">
+              <label for="rdGroupFilter">組別篩選</label>
+              <select id="rdGroupFilter" class="select">
+                <option value="all">全部組別（124 篇）</option>
+                <option value="國中學生組">🎒 國中學生組（108–115 年，48 篇）</option>
+                <option value="教師社會">👩‍🏫 教師組／社會組（108–110 年，76 篇）</option>
+                <option value="教師組">👩‍🏫 僅教師組</option>
+                <option value="社會組">🏛️ 僅社會組</option>
+                <option value="教師／社會組">👩‍🏫 教師／社會組共用卷（110 年）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rdYearFilter">年份篩選</label>
+              <select id="rdYearFilter" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="rdSearch">搜尋篇名、作者或內文關鍵字</label>
+              <input type="text" id="rdSearch" class="input" placeholder="例如：有恁真好、AI 阿姨、阿公…">
+            </div>
+          </div>
+
+          <div class="reading-layout">
+            <!-- Left Article List -->
+            <aside class="rd-sidebar">
+              <div class="rd-sidebar-head">
+                <strong>篇目清單</strong>
+                <span class="muted" id="rdListCount"></span>
+              </div>
+              <div class="rd-list" id="rdArticleList"></div>
+            </aside>
+
+            <!-- Right Reader Workspace -->
+            <div class="rd-workspace">
+              <div class="rd-header-bar">
+                <div>
+                  <div class="inline-row" id="rdMetaBadges" style="margin-bottom:6px; gap:6px;"></div>
+                  <h2 id="rdTitle" class="han-text" style="margin:0 0 2px; font-size:24px;"></h2>
+                  <div id="rdTitleRom" class="roman-text muted" style="font-size:16px;"></div>
+                </div>
+                <div class="rd-timer-wrap">
+                  <div class="timer-box" id="rdTimerBox">⏱ <span id="rdTimerDisplay">00:00 / 04:00</span></div>
+                  <button class="btn btn-sm btn-primary" id="btnRdTimerStart">▶ 開始計時</button>
+                  <button class="btn btn-sm" id="btnRdTimerReset">↺ 重設</button>
+                </div>
+              </div>
+
+              <div id="rdNotesBox" class="rd-notes hidden"></div>
+
+              <!-- Display Mode & Font Controls -->
+              <div class="rd-toolbar">
+                <div class="inline-row">
+                  <label for="rdDisplayMode" style="font-weight:700; font-size:14px;">標音切換：</label>
+                  <select id="rdDisplayMode" class="select" style="width:auto; padding:6px 12px; font-size:14px;">
+                    <option value="ruby-tl">漢字 ＋ 臺羅拼音（TL）</option>
+                    <option value="ruby-poj">漢字 ＋ 教羅／白話字（POJ）</option>
+                    <option value="han">純漢字（全國賽正式原稿）</option>
+                    <option value="pure-tl">純臺羅羅馬字（TL）</option>
+                    <option value="pure-poj">純教羅／白話字（POJ）</option>
+                  </select>
+                </div>
+                <div class="inline-row">
+                  <button class="btn btn-sm" id="btnRdFontDown" title="縮小字體">A-</button>
+                  <button class="btn btn-sm" id="btnRdFontUp" title="放大字體">A+</button>
+                  <button class="btn btn-sm btn-teal" id="btnRdCopyRom">📋 複製漢字＋拼音</button>
+                </div>
+              </div>
+
+              <!-- Audio Player & Online Links Panel -->
+              <div class="rd-audio-panel" id="rdAudioDrop">
+                <div class="rd-audio-top">
+                  <div>
+                    <strong>🔊 朗讀語音檔案跟讀練習（支援拖曳本機 MP3/M4A 或貼上線上音檔網址）</strong>
+                    <div class="muted" id="rdAudioHintText" style="font-size:13px;"></div>
+                  </div>
+                  <div class="inline-row" style="gap:6px;">
+                    <a id="rdLinkYouTube" class="btn btn-sm" href="#" target="_blank" rel="noopener">▶️ 搜 YouTube 朗讀</a>
+                    <a class="btn btn-sm" href="https://www.jen-pin.com.tw/" target="_blank" rel="noopener">🎧 真平語文音檔</a>
+                    <a class="btn btn-sm" href="https://taigi.knsh.com.tw/" target="_blank" rel="noopener">🍠 康軒番薯網</a>
+                    <a id="rdLinkSource" class="btn btn-sm" href="#" target="_blank" rel="noopener">📄 官方原稿</a>
+                  </div>
+                </div>
+
+                <div class="rd-audio-loaders">
+                  <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                    📂 匯入本機 MP3/M4A（永久保存於本機）
+                    <input type="file" id="rdAudioFile" accept="audio/*" class="hidden">
+                  </label>
+                  <div class="inline-row" style="flex:1; min-width:220px;">
+                    <input type="url" id="rdAudioUrlInput" class="input" style="padding:6px 10px; font-size:13.5px;" placeholder="或貼上線上 MP3 / M4A 音檔直連網址…">
+                    <button class="btn btn-sm" id="btnRdLoadUrl">載入網址</button>
+                    <button class="btn btn-sm hidden" id="btnRdRemoveAudio">🗑️ 移除音檔</button>
+                  </div>
+                </div>
+
+                <div class="muted" id="rdAudioStatus" style="font-size:13px; margin-top:6px;"></div>
+
+                <div id="rdAudioControlsWrap" class="hidden" style="margin-top:10px;">
+                  <audio id="rdAudioPlayer" controls style="width:100%; height:40px;"></audio>
+                  <div class="rd-audio-extras">
+                    <div class="inline-row" id="rdSpeedGroup" style="gap:4px;">
+                      <span class="muted" style="font-size:13px;">語速：</span>
+                      <button class="pill" data-speed="0.75" style="padding:3px 10px; font-size:12.5px;">0.75x</button>
+                      <button class="pill" data-speed="0.85" style="padding:3px 10px; font-size:12.5px;">0.85x</button>
+                      <button class="pill active" data-speed="1" style="padding:3px 10px; font-size:12.5px;">1.0x</button>
+                      <button class="pill" data-speed="1.15" style="padding:3px 10px; font-size:12.5px;">1.15x</button>
+                      <button class="pill" data-speed="1.25" style="padding:3px 10px; font-size:12.5px;">1.25x</button>
+                    </div>
+                    <div class="inline-row" style="gap:5px;">
+                      <button class="btn btn-sm" id="btnRdBack5">⏪ -5秒</button>
+                      <button class="btn btn-sm" id="btnRdFwd5">⏩ +5秒</button>
+                      <button class="btn btn-sm" id="btnRdSetA">設起點 A</button>
+                      <button class="btn btn-sm" id="btnRdSetB">設終點 B</button>
+                      <button class="btn btn-sm" id="btnRdClearAB">清除循環</button>
+                      <span class="muted" id="rdABStatus" style="font-size:12.5px;">未設定 A-B 重複區間</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clickable Word Inspector -->
+              <div id="rdWordInspector" class="word-inspector hidden"></div>
+
+              <!-- Article Ruby / Plain Body -->
+              <div class="rd-body-tip muted">💡 提示：朗讀標注為本調參考（實際朗讀請依語境自然變調）；點選下方任一詞彙可看教育部辭典釋義，並可即時切換多音字的又音！</div>
+              <article id="rdArticleBody" class="rd-article-body"></article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpanel 2: Custom Text Auto-Romanizer -->
+        <div id="rdCustomPanel" class="hidden">
+          <div class="inline-row" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="inline-row">
+              <label for="rdCustomMode" style="font-weight:700; font-size:14px;">輸出格式：</label>
+              <select id="rdCustomMode" class="select" style="width:auto; padding:6px 12px;">
+                <option value="ruby-tl">漢字 ＋ 臺羅拼音（TL）</option>
+                <option value="ruby-poj">漢字 ＋ 教羅／白話字（POJ）</option>
+                <option value="pure-tl">純臺羅羅馬字（TL）</option>
+                <option value="pure-poj">純教羅／白話字（POJ）</option>
+              </select>
+              <button class="btn btn-sm" id="btnRdCustomSample">📝 填入範例文章</button>
+            </div>
+            <div class="inline-row">
+              <button class="btn btn-sm btn-primary" id="btnRdCustomRun">⚡ 立即標音</button>
+              <button class="btn btn-sm" id="btnRdCustomCopyTL">複製臺羅 (TL)</button>
+              <button class="btn btn-sm" id="btnRdCustomCopyPOJ">複製教羅 (POJ)</button>
+            </div>
+          </div>
+          <textarea id="rdCustomInput" class="textarea han-text" rows="5" placeholder="請貼上任意台語朗讀篇目、課文或演說稿，系統將即時離線自動斷詞並生成臺羅／教羅拼音…"></textarea>
+          <div id="rdCustomWordInspector" class="word-inspector hidden" style="margin-top:12px;"></div>
+          <div id="rdCustomOutput" class="rd-article-body" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: 新版台語情境式演說 ==================== -->
+    <section id="view-speech" class="view">
+      <!-- New-Format Official Rules Banner -->
+      <div class="card sp-rules-banner">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h2>🎤 臺灣台語情境式演說（114–115 年新版文字題制度）</h2>
+            <div class="muted">全面對應全國語文競賽最新改制：<strong>取消舊制四格看圖，全面改為「文字題＋台語情境提示」</strong>，提供公開題目彙整、隨機自動生題、自訂題目生稿、四段高分結構、完整模擬演說稿與評判 Q&A 演練。</div>
+          </div>
+        </div>
+        <div class="rules-grid" style="margin-top:10px;">
+          <div class="rule-box">
+            <h4>📋 114–115 年新制題目型態</h4>
+            <ul>
+              <li>題目卷改由<strong>「台語漢字標題＋簡短台語情境提示＋華語對照」</strong>組成，不再提供四格圖片。</li>
+              <li>固定備註：① 演說內容須符合題目；② 提示僅供參考，可結合自身經驗自由發揮。</li>
+            </ul>
+          </div>
+          <div class="rule-box">
+            <h4>⏱️ 國中學生組賽制時限</h4>
+            <ul>
+              <li><strong>抽題備稿</strong>：登臺前 <strong>8 分鐘</strong>抽題準備（可於試題紙書寫大綱筆記上台參考）。</li>
+              <li><strong>現場演說</strong>：<strong>2 至 3 分鐘</strong>（2 分一短鈴、3 分一長鈴；緩衝 3 秒，不足或超過扣分）。</li>
+              <li><strong>評判提問</strong>：演說後立即由評判委員以台語提問 <strong>2 分鐘</strong>。</li>
+            </ul>
+          </div>
+          <div class="rule-box">
+            <h4>👩‍🏫 教師組／社會組備賽重點</h4>
+            <ul>
+              <li>教師／社會組正式演說多為 <strong>3 至 4 分鐘</strong>（抽題準備 32 分鐘），本模組亦收錄 6 題高階社會與教育思辨題。</li>
+              <li>建議採用<strong>「起（破題）→ 承（具體場景）→ 轉（挫折反思）→ 合（俗諺昇華）」</strong>四段式架構拿高分！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt Selector + Auto Generator Toolbar -->
+      <div class="card">
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="spGroupFilter">組別篩選</label>
+            <select id="spGroupFilter" class="select">
+              <option value="all">全部組別（20 題精選庫）</option>
+              <option value="國中學生組">🎒 國中學生組（新版文字題 14 題）</option>
+              <option value="教師／社會組">👩‍🏫 教師／社會組（進階思辨 6 題）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="spCatFilter">主題分類</label>
+            <select id="spCatFilter" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="spPromptSelect">選擇演說題目</label>
+            <select id="spPromptSelect" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="spRomMode">題目與演說稿拼音顯示</label>
+            <select id="spRomMode" class="select">
+              <option value="han">純台語漢字（俐落閱讀）</option>
+              <option value="ruby-tl">漢字 ＋ 臺羅拼音（TL）</option>
+              <option value="ruby-poj">漢字 ＋ 教羅／白話字（POJ）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="inline-row" style="justify-content:space-between;">
+          <div class="inline-row">
+            <button class="btn btn-primary" id="btnSpGenerate">🎲 自動生成新版情境題（含架構＋演說稿）</button>
+            <button class="btn btn-teal" id="btnSpToggleCustom">✨ 輸入自訂題目生架構與演說稿</button>
+          </div>
+          <span class="muted" style="font-size:13px;">每次點選自動生題都會動態組合全新情境提示、轉折、俗諺與評審提問！</span>
+        </div>
+
+        <!-- Custom Prompt Generator Drawer -->
+        <div id="spCustomBox" class="hidden" style="margin-top:14px; padding:16px; background:var(--bg); border-radius:12px; border:1px dashed var(--line-strong);">
+          <h3 style="margin-top:0;">✨ 自訂題目：一鍵生成新版提示、四段架構與完整模擬演說稿</h3>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="spCustomTitle">演說題目（台語或華語皆可）</label>
+              <input type="text" id="spCustomTitle" class="input" placeholder="例如：落雨的早起、做伙去露營、我的夢想…">
+            </div>
+            <div class="field">
+              <label for="spCustomGroup">適用組別</label>
+              <select id="spCustomGroup" class="select">
+                <option value="國中學生組">🎒 國中學生組（2–3 分鐘）</option>
+                <option value="教師／社會組">👩‍🏫 教師／社會組（3–4 分鐘）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="spCustomCat">相近主題模組</label>
+              <select id="spCustomCat" class="select"></select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="spCustomHint">情境提示（選填；留空則由系統自動補齊新版情境描述）</label>
+            <textarea id="spCustomHint" class="textarea" rows="2" placeholder="可輸入您想練習的簡短情境描述或學校段考題目提示…"></textarea>
+          </div>
+          <button class="btn btn-primary" id="btnSpBuildCustom">🚀 立即生成架構與完整模擬演說稿</button>
+        </div>
+      </div>
+
+      <!-- 1. Official-Style New-Format Prompt Card -->
+      <div class="card sp-prompt-card">
+        <div class="inline-row" id="spCardMeta" style="margin-bottom:10px; gap:6px;"></div>
+        <div class="sp-card-title-row">
+          <span class="sp-card-badge">題目</span>
+          <div>
+            <h2 id="spCardTitle" class="han-text" style="margin:0; font-size:28px;"></h2>
+            <div id="spCardTitleSub" style="font-size:15.5px;"></div>
+          </div>
+        </div>
+        <div class="sp-hint-box">
+          <div class="sp-hint-label">📌 新版文字題情境提示：</div>
+          <div id="spCardHintHan"></div>
+          <div id="spCardHintMandarin" class="muted" style="margin-top:8px; font-size:13.5px;"></div>
+        </div>
+        <div class="sp-official-notice">
+          <strong>※ 競賽說明：</strong>① 演說內容須符合題目；② 上列提示僅供參考，參賽者可結合個人生活經驗自由延伸發揮。
+        </div>
+      </div>
+
+      <!-- 2. Four-Stage Paragraph Architecture -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>🧭 演說段落架構建議（四段式：起・承・轉・合）</h2>
+            <div class="muted">依新版情境式演說評分標準規劃每段秒數配速、敘事重點與加分道地台語詞彙。</div>
+          </div>
+        </div>
+        <div id="spStructureGrid" class="sp-structure-grid"></div>
+      </div>
+
+      <!-- 3. Complete Simulated Speech Script -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>📝 完整模擬演說稿（道地臺灣台語示範）</h2>
+            <div class="muted" id="spScriptStats"></div>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm" id="btnSpCopyHan">📋 複製純漢字稿</button>
+            <button class="btn btn-sm btn-teal" id="btnSpCopyRom">📋 複製漢字＋拼音</button>
+          </div>
+        </div>
+        <div id="spWordInspector" class="word-inspector hidden" style="margin-bottom:12px;"></div>
+        <div id="spSpeechScript" class="sp-script-body"></div>
+      </div>
+
+      <!-- 4. Judge Q&A Simulation + Practice Timer & Scratchpad -->
+      <div class="sp-bottom-grid">
+        <div class="card" style="margin-bottom:0;">
+          <h2>💬 評判委員模擬現場提問（2 分鐘 Q&A）</h2>
+          <div class="muted" style="margin-bottom:12px;">點擊展開查看各題台語羅馬音與高分應答策略，模擬考官現場追問！</div>
+          <div id="spQaList" class="sp-qa-list"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h2>⏱️ 實戰計時器 ＆ 8 分鐘抽題備稿筆記</h2>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="spTimerPreset">選擇計時階段</label>
+            <select id="spTimerPreset" class="select">
+              <option value="speech_jh">🎤 國中組演說計時（2:00 短鈴／3:00 長鈴）</option>
+              <option value="prep_jh">📝 國中組 8 分鐘抽題備稿（倒數）</option>
+              <option value="qa">💬 評判委員 2 分鐘提問 Q&A（倒數）</option>
+              <option value="speech_ad">👩‍🏫 教師／社會組演說計時（3:00 短鈴／4:00 長鈴）</option>
+              <option value="prep_ad">📝 教師／社會組 32 分鐘備稿（倒數）</option>
+            </select>
+          </div>
+          <div class="inline-row" style="justify-content:space-between; margin-bottom:8px;">
+            <div class="timer-box" id="spTimerBox" style="font-size:20px;">⏱ <span id="spTimerDisplay">00:00 / 03:00</span></div>
+            <div class="inline-row">
+              <button class="btn btn-primary btn-sm" id="btnSpTimerStart">▶ 開始計時</button>
+              <button class="btn btn-sm" id="btnSpTimerReset">↺ 重設</button>
+            </div>
+          </div>
+          <div class="muted" id="spTimerRuleHint" style="font-size:13px; margin-bottom:12px;"></div>
+          <div class="field">
+            <label for="spScratchpad">✍️ 我的現場演說大綱筆記（自動依題目存檔於本機）</label>
+            <textarea id="spScratchpad" class="textarea" rows="7" placeholder="模擬比賽 8 分鐘抽題準備：寫下你的「起・承・轉・合」關鍵詞、個人真實故事與收尾俗諺…"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 6: 辭典與競賽規則 ==================== -->
     <section id="view-dict" class="view">
       <!-- Offline MOE Dictionary -->
@@ -645,10 +1005,14 @@
   <script src="data/bank_moe700.js"></script>
   <script src="data/bank_advanced.js"></script>
   <script src="data/bank_dict.js"></script>
+  <script src="data/bank_reading.js"></script>
+  <script src="data/bank_speech.js"></script>
 
   <!-- Core Application Scripts -->
   <script src="js/tailo.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/speech_gen.js"></script>
+  <script src="js/reading_speech.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
