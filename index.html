@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>臺灣台語字音字形競賽・全題庫與練習工具（教師・社會・國中組）</title>
+  <link rel="preconnect" href="https://tauhu.tw">
+  <link rel="stylesheet" href="https://tauhu.tw/tauhu-oo.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="site-header no-print">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="回首頁">
+        <div class="brand-seal">台</div>
+        <div class="brand-text">
+          <h1>臺灣台語字音字形競賽平臺</h1>
+          <small>教師組・社會組・國中學生組 全題庫彙整與特訓工具</small>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主導覽">
+        <button class="nav-btn active" data-view="home">🏠 總覽首頁</button>
+        <button class="nav-btn" data-view="practice">✍️ 互動練習</button>
+        <button class="nav-btn" data-view="explorer">📚 完整題庫</button>
+        <button class="nav-btn" data-view="mistakes">📕 錯題紀錄 <span class="nav-badge hidden" id="navMistakeBadge">0</span></button>
+        <button class="nav-btn" data-view="print">🖨️ 列印考卷</button>
+        <button class="nav-btn" data-view="dict">📖 辭典與規則</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: 總覽首頁 ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <h2 class="hero-title">臺灣台語字音字形競賽・全題庫備賽基地</h2>
+            <p class="hero-sub">
+              彙整 <strong>113–115 年全國語文競賽官方試題</strong>（含最新 115 年教師社會組申訴確認版）、<strong>115 年臺中市 1,000 詞參考題庫</strong>、<strong>新北市 900 例句工作坊</strong>、<strong>教育部推薦用字 700 字詞</strong>、<strong>辭典高階文白異讀特訓庫</strong>，並內建 <strong>24,565 筆離線教育部《臺灣台語常用詞辭典》</strong>。
+            </p>
+          </div>
+        </div>
+
+        <div class="group-pills" id="homeGroupPills" role="group" aria-label="篩選參賽組別">
+          <button class="pill active" data-group="all">全部題庫</button>
+          <button class="pill" data-group="國中學生組">🎒 國中學生組</button>
+          <button class="pill" data-group="教師組">👩‍🏫 教師組</button>
+          <button class="pill" data-group="社會組">🏛️ 社會組</button>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="heroOfficialSim">🏆 開始 15 分鐘・200 題全真模擬考</button>
+          <button class="btn btn-teal btn-lg" id="heroQuickDrill">⚡ 快速 20 題日常特訓</button>
+          <button class="btn btn-lg" id="heroMistakeDrill">📕 錯題本弱點強化</button>
+          <button class="btn btn-lg" id="heroPrintSheet">🖨️ 產生 A4 模擬考卷</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-grid" id="homeStatsGrid"></div>
+
+      <!-- Question Banks Grid -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="homeBankHeading">已彙整之公開官方題庫與核心語料</h2>
+            <div class="muted" id="homeBankSub">點選任一題庫即可立即開始練習、瀏覽題目或列印成紙本模擬卷。</div>
+          </div>
+        </div>
+        <div class="banks-grid" id="homeBanksGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 互動練習與模擬考 ==================== -->
+    <section id="view-practice" class="view">
+      <!-- Setup Panel -->
+      <div class="card" id="practiceSetup">
+        <div class="card-header">
+          <div>
+            <h2>互動練習與全真模擬考設定</h2>
+            <div class="muted">完全支援全國賽規則：15 分鐘 200 題（字音 100 ＋字形 100，每題 0.5 分）、數字鍵即時轉臺羅調號、官方又音全相容。</div>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm" id="btnSoundToggle">🔊 音效開</button>
+            <button class="btn btn-sm" id="btnStrictToggle" title="寬容模式接受常見異體字（臺/台、裏/裡等）">⚖️ 評分：寬容異體</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="selBank">選擇題庫來源</label>
+            <select id="selBank" class="select"></select>
+          </div>
+
+          <div class="field">
+            <label for="selMode">練習模式</label>
+            <select id="selMode" class="select">
+              <option value="drill">⚡ 即時批改特訓（答完立刻詳解＋自動收錄錯題）</option>
+              <option value="exam">🏆 全真競賽模擬（交卷後統一計分＋自由跳題導覽）</option>
+              <option value="choice">🎯 四選一暖身模式（含聲調陷阱干擾選項）</option>
+              <option value="handwrite">✏️ 紙筆手寫自評模式（擬真比賽原子筆手寫＋自評對錯）</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="selQType">測驗題型</label>
+            <select id="selQType" class="select">
+              <option value="mixed">字音＋字形混合（各半，比照正式賽）</option>
+              <option value="ziyin">僅練字音（看漢字寫臺羅拼音）</option>
+              <option value="zixing">僅練字形（看臺羅拼音寫漢字）</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="inpCount">練習題數</label>
+            <div class="inline-row">
+              <input type="number" id="inpCount" class="input" min="5" max="200" value="20" style="width:96px">
+              <button class="btn btn-sm" type="button" data-preset-count="20">20題</button>
+              <button class="btn btn-sm" type="button" data-preset-count="50">50題</button>
+              <button class="btn btn-sm" type="button" data-preset-count="100">100題</button>
+              <button class="btn btn-sm" type="button" data-preset-count="200">200題</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="selTime">限時設定</label>
+            <select id="selTime" class="select">
+              <option value="0">不限時（專心精讀）</option>
+              <option value="900">15 分鐘（全國賽 200 題標準時限）</option>
+              <option value="450">7.5 分鐘（100 題標準配速）</option>
+              <option value="180">3 分鐘（速刷衝刺）</option>
+              <option value="per4.5">依正式賽配速（每題 4.5 秒）</option>
+              <option value="per6">穩健練習配速（每題 6 秒）</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="selOrder">出題順序</label>
+            <select id="selOrder" class="select">
+              <option value="shuffle">隨機抽題（每次不同）</option>
+              <option value="sequential">依原試卷／題庫順序</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Conditional Extra Filters -->
+        <div id="extraFilterTaichung" class="inline-row hidden" style="margin-bottom:14px; padding:10px 14px; background:var(--bg); border-radius:10px;">
+          <strong>臺中市千詞頁碼範圍：</strong>
+          第 <input type="number" id="tcPageFrom" class="input" min="1" max="25" value="1" style="width:74px"> 頁
+          ～ 第 <input type="number" id="tcPageTo" class="input" min="1" max="25" value="25" style="width:74px"> 頁
+          <span class="muted">（共 25 頁，每頁 40 詞）</span>
+        </div>
+
+        <div id="extraFilterMoe700" class="inline-row hidden" style="margin-bottom:14px; padding:10px 14px; background:var(--bg); border-radius:10px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="chkMoe700Var" style="width:18px; height:18px; accent-color:var(--primary);">
+            僅練習「含常見異用字」之 233 個易混淆推薦用字
+          </label>
+        </div>
+
+        <div id="extraFilterAdv" class="inline-row hidden" style="margin-bottom:14px; padding:10px 14px; background:var(--bg); border-radius:10px;">
+          <strong>進階特訓分類：</strong>
+          <select id="selAdvCat" class="select" style="width:auto;">
+            <option value="all">全部進階詞彙（1,178 詞）</option>
+            <option value="文白異讀">文白異讀／多音字詞</option>
+            <option value="罕用難字">罕用漢字／難字詞彙</option>
+            <option value="四字熟語">四字熟語／俗諺</option>
+          </select>
+        </div>
+
+        <div class="inline-row" style="justify-content:space-between; margin-top:8px;">
+          <div class="muted" id="setupPoolInfo"></div>
+          <div class="inline-row">
+            <button class="btn btn-primary btn-lg" id="btnStartPractice">開始練習</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Quiz Arena -->
+      <div class="card hidden" id="practiceArena">
+        <div class="arena-topbar">
+          <div class="inline-row">
+            <span class="tag tag-teal" id="arenaBankTag"></span>
+            <span class="tag tag-red" id="arenaTypeTag"></span>
+            <strong id="arenaProgressText">第 1 / 20 題</strong>
+          </div>
+          <div class="inline-row">
+            <div class="timer-box hidden" id="arenaTimer">⏱ <span id="arenaTimerText">15:00</span></div>
+            <button class="btn btn-sm" id="btnStarCurrent" title="收藏此題">☆ 收藏</button>
+            <button class="btn btn-sm" id="btnPlayAudio" title="播放教育部辭典官方發音">🔊 聽發音</button>
+            <button class="btn btn-sm btn-primary hidden" id="btnFinishExamNow">交卷計分</button>
+            <button class="btn btn-sm" id="btnQuitPractice">結束本局</button>
+          </div>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="arenaProgressBar" style="width:0%"></div></div>
+
+        <div class="q-stage">
+          <div class="q-meta-row">
+            <span class="muted" id="arenaInstruction">請寫出「」內臺灣台語漢字之臺羅拼音：</span>
+            <span class="muted" id="arenaNoteHint"></span>
+          </div>
+
+          <div class="q-prompt" id="arenaPrompt"></div>
+          <div class="q-context hidden" id="arenaContext"></div>
+
+          <!-- Typing Input Mode -->
+          <div id="arenaTypeArea">
+            <div class="answer-row">
+              <div class="ans-input-wrap" id="ansWrap">
+                <input type="text" id="ansInput" class="ans-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入答案…">
+                <div class="ans-mirror" id="ansMirror"></div>
+              </div>
+              <button class="btn btn-primary" id="btnSubmitAns">送出 (Enter)</button>
+              <button class="btn" id="btnSkipAns">跳過</button>
+              <button class="btn btn-teal hidden" id="btnNextQ">下一題 (Enter) →</button>
+            </div>
+
+            <div class="tone-bar" id="toneBar">
+              <button class="tone-btn" type="button" data-mark="́" title="第2調（陰上）">2 <b>á</b></button>
+              <button class="tone-btn" type="button" data-mark="̀" title="第3調（陰去）">3 <b>à</b></button>
+              <button class="tone-btn" type="button" data-mark="̂" title="第5調（陽平）">5 <b>â</b></button>
+              <button class="tone-btn" type="button" data-mark="̌" title="第6調（陽上）">6 <b>ǎ</b></button>
+              <button class="tone-btn" type="button" data-mark="̄" title="第7調（陽去）">7 <b>ā</b></button>
+              <button class="tone-btn" type="button" data-mark="̍" title="第8調（陽入）">8 <b>a̍</b></button>
+              <button class="tone-btn" type="button" data-mark="̋" title="第9調（高升調）">9 <b>a̋</b></button>
+              <span class="muted" style="font-size:13px;">💡 直接打數字 1–9 即自動標調（1、4 調免標，如 <code>tsuah8</code> → <code>tsua̍h</code>）</span>
+            </div>
+            <div class="muted hidden" id="hanInputTip" style="margin-top:8px;">
+              💡 請輸入正確臺灣台語漢字；若為罕用難字（如 Ext B 漢字），可切換至「紙筆手寫自評模式」搭配實體紙筆練習。
+            </div>
+          </div>
+
+          <!-- Multiple Choice Mode -->
+          <div id="arenaChoiceArea" class="hidden">
+            <div class="choices-grid" id="choicesGrid"></div>
+            <div class="inline-row" style="margin-top:14px;">
+              <button class="btn btn-teal hidden" id="btnChoiceNext">下一題 →</button>
+            </div>
+          </div>
+
+          <!-- Handwriting Self-Check Mode -->
+          <div id="arenaHandwriteArea" class="hidden">
+            <div class="selfcheck-box">
+              <div id="hwStep1" class="inline-row">
+                <span>✍️ 請先在紙上或腦中寫出答案，完成後揭曉標準答案並自評：</span>
+                <button class="btn btn-primary" id="btnHwReveal">揭曉標準答案</button>
+              </div>
+              <div id="hwStep2" class="hidden">
+                <div style="font-size:24px; margin-bottom:10px;">
+                  標準答案：<strong id="hwAnswerDisplay" style="color:var(--primary);"></strong>
+                </div>
+                <div class="muted" id="hwExtraInfo" style="margin-bottom:12px;"></div>
+                <div class="inline-row">
+                  <button class="btn btn-good" id="btnHwRight">✓ 我寫對了</button>
+                  <button class="btn btn-bad" id="btnHwWrong">✕ 我寫錯了（收入錯題本）</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Feedback Panel -->
+          <div id="arenaFeedback" class="feedback-box hidden"></div>
+        </div>
+
+        <!-- Question Navigator -->
+        <div class="qnav-wrap" id="arenaQNavWrap">
+          <div class="inline-row" style="justify-content:space-between;">
+            <span class="muted" id="arenaQNavLabel">題號導覽（點擊可跳題）</span>
+            <span class="muted" id="arenaLiveStat"></span>
+          </div>
+          <div class="qnav-grid" id="arenaQNavGrid"></div>
+        </div>
+      </div>
+
+      <!-- Result Summary -->
+      <div class="card hidden" id="practiceResult">
+        <div class="score-banner">
+          <div class="score-circle">
+            <div class="num" id="resScore">0</div>
+            <div class="lbl">分（滿分 100）</div>
+          </div>
+          <div style="flex:1; min-width:220px;">
+            <h2 id="resTitle" style="margin:0 0 6px;">測驗完成！</h2>
+            <div id="resMeta" class="muted" style="margin-bottom:12px;"></div>
+            <div class="inline-row">
+              <button class="btn btn-primary" id="btnResAgain">🔁 同設定再練一次</button>
+              <button class="btn btn-teal hidden" id="btnResRetryWrong">📕 只重練本局錯題</button>
+              <button class="btn" id="btnResBackSetup">⚙️ 回練習設定</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-header">
+          <h3>逐題作答檢討表</h3>
+          <div class="inline-row">
+            <label style="font-size:14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkResOnlyWrong"> 僅顯示答錯／未答題
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>題號</th>
+                <th>題型</th>
+                <th>題目</th>
+                <th>你的答案</th>
+                <th>正確答案</th>
+                <th>釋義與查字典</th>
+                <th>對錯</th>
+              </tr>
+            </thead>
+            <tbody id="resTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 完整題庫總覽 ==================== -->
+    <section id="view-explorer" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>完整題庫瀏覽、檢索與遮罩背誦</h2>
+            <div class="muted">可依題庫與關鍵字（漢字、臺羅、無調號拼音、華語釋義）即時檢索，並可遮蔽答案自我抽背。</div>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm btn-teal" id="btnExpPracticeFiltered">⚡ 用目前篩選結果出題</button>
+            <button class="btn btn-sm" id="btnToggleImport">📥 匯入自訂題庫 (CSV/JSON)</button>
+          </div>
+        </div>
+
+        <!-- Custom Import Drawer -->
+        <div id="customImportBox" class="hidden" style="background:var(--bg); padding:16px; border-radius:12px; margin-bottom:16px; border:1px dashed var(--line-strong);">
+          <h3>匯入自訂台語字音字形題庫（存在您的瀏覽器中）</h3>
+          <p class="muted" style="margin:0 0 10px;">
+            支援貼上 CSV／TSV（每行格式：<code>漢字詞,臺羅拼音,華語釋義(選填)</code>）或 JSON 陣列，或直接選擇本機 <code>.csv</code> / <code>.json</code> 檔案。
+          </p>
+          <div class="inline-row" style="margin-bottom:10px;">
+            <input type="file" id="inpCustomFile" accept=".csv,.tsv,.txt,.json">
+            <button class="btn btn-sm" id="btnClearCustom">清除已匯入自訂題庫</button>
+          </div>
+          <textarea id="txtCustomImport" class="textarea" rows="4" placeholder="範例：&#10;虼蚻,ka-tsua̍h,蟑螂&#10;覕相揣,bih-sio-tshuē,捉迷藏"></textarea>
+          <div class="inline-row" style="margin-top:10px;">
+            <button class="btn btn-primary btn-sm" id="btnDoCustomImport">匯入並加入題庫</button>
+            <span class="muted" id="customCountLabel"></span>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="expBank">題庫來源</label>
+            <select id="expBank" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="expType">題型篩選</label>
+            <select id="expType" class="select">
+              <option value="all">全部題型</option>
+              <option value="ziyin">字音（漢字 → 臺羅）</option>
+              <option value="zixing">字形（臺羅 → 漢字）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expSearch">關鍵字搜尋（漢字／臺羅／無調號／釋義）</label>
+            <input type="text" id="expSearch" class="input" placeholder="例如：虼蚻、tsuah、蟑螂…">
+          </div>
+        </div>
+
+        <div class="inline-row" style="justify-content:space-between; margin-bottom:12px;">
+          <div class="inline-row">
+            <label style="font-size:14px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkMaskAns"> 🙈 背誦遮罩（遮蔽答案，點擊該格揭曉）
+            </label>
+          </div>
+          <div class="muted" id="expSummary"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:54px;">#</th>
+                <th>來源／題型</th>
+                <th>題目</th>
+                <th>標準答案</th>
+                <th>完整詞彙與釋義／例句</th>
+                <th style="width:110px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="expTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="expPagination"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: 錯題本・收藏・練習紀錄 ==================== -->
+    <section id="view-mistakes" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>個人錯題本、收藏與練習紀錄</h2>
+            <div class="muted">所有資料自動保存於本機瀏覽器，並可隨時匯出備份檔。</div>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm" id="btnExportBackup">💾 匯出學習備份</button>
+            <label class="btn btn-sm" style="cursor:pointer;">📂 匯入備份 <input type="file" id="inpImportBackup" accept=".json" class="hidden"></label>
+          </div>
+        </div>
+
+        <div class="group-pills" id="mistakeSubTabs">
+          <button class="pill active" data-sub="mistakes">📕 錯題本 (<span id="cntMistakes">0</span>)</button>
+          <button class="pill" data-sub="stars">⭐ 星號收藏 (<span id="cntStars">0</span>)</button>
+          <button class="pill" data-sub="history">📊 練習紀錄 (<span id="cntHistory">0</span>)</button>
+        </div>
+
+        <!-- Subpanel: Mistakes -->
+        <div id="subMistakes">
+          <div class="inline-row" style="justify-content:space-between; margin-bottom:12px;">
+            <div class="inline-row">
+              <button class="btn btn-primary" id="btnPracticeMistakes">🔥 立即重練錯題本</button>
+              <button class="btn btn-sm" id="btnClearMistakes">清空錯題本</button>
+            </div>
+            <span class="muted">答錯題目會自動累積錯誤次數；重練答對後可一鍵移除。</span>
+          </div>
+          <div id="mistakesEmpty" class="muted" style="padding:24px 0; text-align:center;">目前沒有錯題，繼續保持！</div>
+          <div class="table-wrap">
+            <table class="data-table hidden" id="mistakesTable">
+              <thead>
+                <tr>
+                  <th>題型／來源</th>
+                  <th>題目</th>
+                  <th>正確答案</th>
+                  <th>上次誤答</th>
+                  <th>錯次</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="mistakesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subpanel: Stars -->
+        <div id="subStars" class="hidden">
+          <div class="inline-row" style="margin-bottom:12px;">
+            <button class="btn btn-teal" id="btnPracticeStars">⭐ 練習星號收藏題目</button>
+          </div>
+          <div id="starsEmpty" class="muted" style="padding:24px 0; text-align:center;">尚未收藏任何題目。在練習或瀏覽題庫時點選「☆ 收藏」即可加入重點清單。</div>
+          <div class="table-wrap">
+            <table class="data-table hidden" id="starsTable">
+              <thead>
+                <tr>
+                  <th>題型／來源</th>
+                  <th>題目</th>
+                  <th>正確答案</th>
+                  <th>釋義</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="starsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subpanel: History -->
+        <div id="subHistory" class="hidden">
+          <div class="inline-row" style="justify-content:space-between; margin-bottom:12px;">
+            <span class="muted" id="historyStatsLine"></span>
+            <button class="btn btn-sm" id="btnClearHistory">清除紀錄</button>
+          </div>
+          <div id="historyEmpty" class="muted" style="padding:24px 0; text-align:center;">尚無測驗紀錄。</div>
+          <div class="table-wrap">
+            <table class="data-table hidden" id="historyTable">
+              <thead>
+                <tr>
+                  <th>時間</th>
+                  <th>題庫</th>
+                  <th>模式／題型</th>
+                  <th>答對／題數</th>
+                  <th>分數</th>
+                  <th>用時</th>
+                </tr>
+              </thead>
+              <tbody id="historyTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: 模擬考卷列印產生器 ==================== -->
+    <section id="view-print" class="view">
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <h2>A4 競賽模擬考卷列印產生器</h2>
+            <div class="muted">完全比照全國語文競賽「雙欄表格、字音 100 題＋字形 100 題、限時 15 分鐘」正式版面，可直接列印或另存 PDF 搭配藍黑原子筆紙筆練習！</div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btnDoPrint">🖨️ 列印 / 另存 PDF</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="printBank">考卷題庫來源</label>
+            <select id="printBank" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="printGroupLabel">考卷抬頭組別標示</label>
+            <select id="printGroupLabel" class="select">
+              <option value="【教師、社會組】">【教師、社會組】</option>
+              <option value="【教師組】">【教師組】</option>
+              <option value="【社會組】">【社會組】</option>
+              <option value="【國中學生組】">【國中學生組】</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="printSize">每大題題數</label>
+            <select id="printSize" class="select">
+              <option value="100">標準全國賽（字音 100 ＋ 字形 100 ＝ 200 題）</option>
+              <option value="50">精簡模擬卷（字音 50 ＋ 字形 50 ＝ 100 題）</option>
+              <option value="30">隨堂小考卷（字音 30 ＋ 字形 30 ＝ 60 題）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="printSheetMode">列印內容</label>
+            <select id="printSheetMode" class="select">
+              <option value="both">空白試題卷 ＋ 標準解答卷（自動分頁）</option>
+              <option value="blank">僅空白試題卷</option>
+              <option value="answer">僅標準解答卷</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="inline-row">
+          <button class="btn btn-teal" id="btnGenerateSheet">🔄 重新隨機抽題產生試卷</button>
+          <button class="btn" id="btnGenerateSheetSeq">📋 依原卷題號產生（適用歷屆全國賽）</button>
+        </div>
+      </div>
+
+      <div id="printSheetContainer" class="sheet-preview"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: 辭典與競賽規則 ==================== -->
+    <section id="view-dict" class="view">
+      <!-- Offline MOE Dictionary -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>內建離線《教育部臺灣台語常用詞辭典》</h2>
+            <div class="muted">共收錄 24,565 筆官方詞條（含音讀、又音、華語釋義），支援漢字、臺羅（可不打調號）與華語即時模糊查詢。</div>
+          </div>
+        </div>
+        <div class="inline-row" style="margin-bottom:14px;">
+          <input type="text" id="dictSearch" class="input" style="max-width:460px;" placeholder="輸入漢字、臺羅（如 katsuah / 虼蚻）或華語（如 蟑螂）…">
+          <span class="muted" id="dictStat"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:150px;">詞目（漢字）</th>
+                <th style="width:220px;">臺羅音讀</th>
+                <th style="width:160px;">又音</th>
+                <th>華語釋義</th>
+                <th style="width:88px;">官方頁</th>
+              </tr>
+            </thead>
+            <tbody id="dictTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Competition Official Rules Quick Guide -->
+      <div class="card">
+        <h2>全國語文競賽「臺灣台語字音字形」規則與備賽重點速查</h2>
+        <div class="rules-grid">
+          <div class="rule-box">
+            <h4>⏱️ 賽制、時限與計分</h4>
+            <ul>
+              <li><strong>競賽時間</strong>：一律 <strong>15 分鐘</strong>（註：國語字音字形為 10 分鐘）。</li>
+              <li><strong>題數與配分</strong>：共 <strong>200 字</strong>（字音 100 字＋字形 100 字），每字 0.5 分，滿分 100 分；平均每題僅 <strong>4.5 秒</strong>。</li>
+              <li><strong>書寫規範</strong>：限用藍、黑色原子筆或鋼筆正楷書寫，塗改不計分。</li>
+              <li><strong>組別卷別</strong>：近年全國賽常分為「國小、國中、高中組」與「教師、社會組」兩套難度試卷。</li>
+            </ul>
+          </div>
+          <div class="rule-box">
+            <h4>🔤 臺羅拼音標調與正字規則</h4>
+            <ul>
+              <li><strong>標調優先序</strong>：<code>a</code> → <code>oo</code>（標第一 o）→ <code>e</code> → <code>o</code> → <code>i / u</code> 取最後者（如 <code>iu</code> 標 <code>u</code>，<code>ui</code> 標 <code>i</code>）→ 鼻音 <code>ng</code> 標 <code>n</code>、<code>m</code> 標 <code>m</code>。</li>
+              <li><strong>本調原則</strong>：字音字形競賽一律標寫<strong>本調</strong>（不標變調）；第 1 調與第 4 調（p/t/k/h 尾）不加調號。</li>
+              <li><strong>腔調又音</strong>：凡教育部辭典收錄之通行腔／又音（如 <code>hué/hé</code>、<code>jîn/lîn/gîn</code>）皆為合法答案。</li>
+            </ul>
+          </div>
+          <div class="rule-box">
+            <h4>➖ 連字號與輕聲規範</h4>
+            <ul>
+              <li><strong>詞內連寫</strong>：多音節詞彙音節間以單連字號 <code>-</code> 連結（如 <code>ha̍k-hāu</code>、<code>pîng-iú</code>）。</li>
+              <li><strong>輕聲雙連字號</strong>：輕聲音節前以雙連字號 <code>--</code> 標示（如 <code>āu--ji̍t</code> 後天 vs <code>āu-ji̍t</code> 日後）。</li>
+              <li><strong>推薦用字 700 字</strong>：高頻詞如 <code>𠢕</code>、<code>袂</code>、<code>毋</code>、<code>佇</code>、<code>囥</code>、<code>揣</code>、<code>覕</code>、<code>㧒</code>、<code>𤆬</code> 為各組必背基本盤。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- External Official Links & Attribution -->
+      <div class="card">
+        <h2>各縣市公開歷屆試題入口與資料來源授權說明</h2>
+        <p class="muted" style="margin-top:0;">
+          本站內建題庫均彙整自政府公開試題、教育部開放資料（CC BY-ND 3.0 TW）與 MIT 開源社群語料；以下亦整理全台各縣市官方語文競賽下載入口供延伸查閱。
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>資源名稱</th>
+                <th>分類</th>
+                <th>說明</th>
+                <th>連結</th>
+              </tr>
+            </thead>
+            <tbody id="externalResourcesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Prebuilt Offline Question Bank Data Modules -->
+  <script src="data/bank_meta.js"></script>
+  <script src="data/bank_exams.js"></script>
+  <script src="data/bank_taichung.js"></script>
+  <script src="data/bank_ntpc900.js"></script>
+  <script src="data/bank_moe700.js"></script>
+  <script src="data/bank_advanced.js"></script>
+  <script src="data/bank_dict.js"></script>
+
+  <!-- Core Application Scripts -->
+  <script src="js/tailo.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
